@@ -2,16 +2,53 @@
 "use strict";
 const DB_NAME="emergence-permanent-world",STORE="worlds",WORLD_KEY="world-001",MAP_URL="./world/first_island.json";
 const statusEl=document.getElementById("save-status"),detailEl=document.getElementById("save-detail"),stateEl=document.getElementById("world-state");
-const canvas=document.getElementById("map"),ctx=canvas.getContext("2d"),wrap=document.getElementById("map-wrap"),stage=document.getElementById("map-stage");
+const canvas=document.getElementById("map"),ctx=canvas.getContext("2d"),actorCanvas=document.getElementById("actors"),actorCtx=actorCanvas.getContext("2d"),wrap=document.getElementById("map-wrap"),stage=document.getElementById("map-stage");
 const zoomLabel=document.getElementById("zoom-level");
 let world=null,db=null,saveTimer=null,zoom=1,baseWidth=850,pointers=new Map(),drag=null,pinchStart=null;
 function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)}}
 function readSave(){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readonly"),req=tx.objectStore(STORE).get(WORLD_KEY);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error)})}
 function writeSave(value){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).put(value,WORLD_KEY);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})}
-async function loadWorld(){db=await openDB();const saved=await readSave();if(saved&&saved.map&&saved.map.format==="emergence.tilemap.v1"){world=saved;statusEl.textContent="Loaded your saved island";stateEl.textContent="Continuing saved world";detailEl.textContent="Your island and local world state were restored from this device."}else{const response=await fetch(MAP_URL,{cache:"no-store"});if(!response.ok)throw new Error("Could not load the permanent island map.");const map=await response.json();world={schema:"emergence.local-save.v1",worldId:WORLD_KEY,map,simulation:{createdAt:new Date().toISOString(),lastSavedAt:new Date().toISOString(),day:1,elapsedSeconds:0,inhabitants:[],buildings:[],events:[]}};await writeSave(world);statusEl.textContent="Permanent island saved to this device";stateEl.textContent="First save created";detailEl.textContent="The original island has been saved locally. Next time, this exact world will load instead of being regenerated."}if(!Array.isArray(world.trees)){const response=await fetch("./world/trees.json",{cache:"no-store"});if(!response.ok)throw new Error("Could not load the island trees.");const data=await response.json();world.trees=data.trees.map(t=>({...t}));await writeSave(world)}render();updateMapInfo();fitMap()}
-function updateMapInfo(){document.getElementById("map-size").textContent=world.map.width+" × "+world.map.height+" tiles · "+(world.map.width*world.map.tile_size_px)+" px";document.getElementById("town-info").textContent="Reserved town meadow · capacity target "+world.map.town_site.capacity_target;const treeInfo=document.getElementById("tree-info");if(treeInfo)treeInfo.textContent=(world.trees||[]).filter(t=>t.state==="standing").length+" standing trees · "+(world.trees||[]).filter(t=>t.state==="stump").length+" stumps"}
+async function loadWorld(){db=await openDB();const saved=await readSave();if(saved&&saved.map&&saved.map.format==="emergence.tilemap.v1"){world=saved;statusEl.textContent="Loaded your saved island";stateEl.textContent="Continuing saved world";detailEl.textContent="Your island and local world state were restored from this device."}else{const response=await fetch(MAP_URL,{cache:"no-store"});if(!response.ok)throw new Error("Could not load the permanent island map.");const map=await response.json();world={schema:"emergence.local-save.v1",worldId:WORLD_KEY,map,simulation:{createdAt:new Date().toISOString(),lastSavedAt:new Date().toISOString(),day:1,elapsedSeconds:0,inhabitants:[],buildings:[],events:[]}};await writeSave(world);statusEl.textContent="Permanent island saved to this device";stateEl.textContent="First save created";detailEl.textContent="The original island has been saved locally. Next time, this exact world will load instead of being regenerated."}if(!Array.isArray(world.trees)){const response=await fetch("./world/trees.json",{cache:"no-store"});if(!response.ok)throw new Error("Could not load the island trees.");const data=await response.json();world.trees=data.trees.map(t=>({...t}));await writeSave(world)}await ensureInhabitants();render();updateMapInfo();fitMap();startCharacterAnimation()}
+async function ensureInhabitants(){
+ const data=await window.EmergenceCharacters.manifest();
+ world.simulation.inhabitants=Array.isArray(world.simulation.inhabitants)?world.simulation.inhabitants:[];
+ let changed=false;
+ for(const [id,name,gender,x,y] of [["inhabitant_01","Mara","woman",38,44],["inhabitant_02","Elise","woman",41,45],["inhabitant_03","Nia","woman",44,44],["inhabitant_04","Tess","woman",55,44],["inhabitant_05","Rowan","man",39,56],["inhabitant_06","Cal","man",43,57],["inhabitant_07","Jules","man",53,57],["inhabitant_08","Amir","man",55,56]]){
+  let person=world.simulation.inhabitants.find(p=>p.id===id);
+  if(!person){const def=data.characters.find(c=>c.id===id);person={id,name,gender,spriteId:id,sprite:def.bodySprite,x,y,direction:"south",state:"idle",animation:"idle",clothingLayers:[],createdAt:new Date().toISOString()};world.simulation.inhabitants.push(person);changed=true}
+  else{if(!person.spriteId){person.spriteId=id;changed=true}if(!person.name){person.name=name;changed=true}if(!person.gender){person.gender=gender;changed=true}if(typeof person.x!=="number"){person.x=x;changed=true}if(typeof person.y!=="number"){person.y=y;changed=true}if(!person.direction){person.direction="south";changed=true}if(!person.animation){person.animation="idle";changed=true}if(!Array.isArray(person.clothingLayers)){person.clothingLayers=[];changed=true}}
+ }
+ if(changed)await writeSave(world);
+ await window.EmergenceCharacters.preload();
+}
+function startCharacterAnimation(){
+ actorCanvas.width=canvas.width;actorCanvas.height=canvas.height;
+ actorCanvas.style.width=canvas.style.width||baseWidth+"px";
+ actorCanvas.style.height=canvas.style.height||"auto";
+ let last=0;
+ function tick(now){
+  if(now-last>65){
+   actorCtx.clearRect(0,0,actorCanvas.width,actorCanvas.height);
+   const t=world.map.tile_size_px;
+   const people=[...(world.simulation.inhabitants||[])].sort((a,b)=>a.y-b.y);
+   for(const p of people){
+    const frame=window.EmergenceCharacters.frameAt(p.animation||"idle",now+(p.id.charCodeAt(p.id.length-1)*173));
+    const x=(p.x+.5)*t-16,y=(p.y+.5)*t-48;
+    window.EmergenceCharacters.drawLoaded(actorCtx,p.spriteId||p.id,p.direction||"south",frame,x,y,1);
+    actorCtx.font="bold 8px system-ui";
+    const label=p.name||p.id,w=actorCtx.measureText(label).width+8;
+    actorCtx.fillStyle="rgba(15,25,20,.82)";actorCtx.fillRect(x+16-w/2,y-10,w,9);
+    actorCtx.fillStyle="#f1f0d9";actorCtx.textAlign="center";actorCtx.textBaseline="middle";actorCtx.fillText(label,x+16,y-5.5);
+   }
+   last=now;
+  }
+  requestAnimationFrame(tick);
+ }
+ requestAnimationFrame(tick);
+}
+function updateMapInfo(){document.getElementById("map-size").textContent=world.map.width+" × "+world.map.height+" tiles · "+(world.map.width*world.map.tile_size_px)+" px";document.getElementById("town-info").textContent="Reserved town meadow · capacity target "+world.map.town_site.capacity_target;const peopleInfo=document.getElementById("people-info");if(peopleInfo)peopleInfo.textContent=(world.simulation.inhabitants||[]).length+" inhabitants";const treeInfo=document.getElementById("tree-info");if(treeInfo)treeInfo.textContent=(world.trees||[]).filter(t=>t.state==="standing").length+" standing trees · "+(world.trees||[]).filter(t=>t.state==="stump").length+" stumps"}
 function fitMap(){baseWidth=Math.max(240,Math.min(wrap.clientWidth-24,850));applyZoom(1)}
-function applyZoom(next,anchorX=null,anchorY=null){const oldW=parseFloat(canvas.style.width)||baseWidth,oldH=parseFloat(canvas.style.height)||oldW*(canvas.height/canvas.width);zoom=Math.max(.5,Math.min(4,next));const newW=baseWidth*zoom,newH=newW*(canvas.height/canvas.width);const ax=anchorX??wrap.clientWidth/2,ay=anchorY??wrap.clientHeight/2;const contentX=wrap.scrollLeft+ax,contentY=wrap.scrollTop+ay;canvas.style.width=newW+"px";canvas.style.height=newH+"px";stage.style.width=Math.max(wrap.clientWidth-24,newW)+"px";stage.style.height=newH+"px";wrap.scrollLeft=(contentX*(newW/oldW))-ax;wrap.scrollTop=(contentY*(newH/oldH))-ay;zoomLabel.textContent=Math.round(zoom*100)+"%"}
+function applyZoom(next,anchorX=null,anchorY=null){const oldW=parseFloat(canvas.style.width)||baseWidth,oldH=parseFloat(canvas.style.height)||oldW*(canvas.height/canvas.width);zoom=Math.max(.5,Math.min(4,next));const newW=baseWidth*zoom,newH=newW*(canvas.height/canvas.width);const ax=anchorX??wrap.clientWidth/2,ay=anchorY??wrap.clientHeight/2;const contentX=wrap.scrollLeft+ax,contentY=wrap.scrollTop+ay;canvas.style.width=newW+"px";canvas.style.height=newH+"px";actorCanvas.style.width=newW+"px";actorCanvas.style.height=newH+"px";stage.style.width=Math.max(wrap.clientWidth-24,newW)+"px";stage.style.height=newH+"px";wrap.scrollLeft=(contentX*(newW/oldW))-ax;wrap.scrollTop=(contentY*(newH/oldH))-ay;zoomLabel.textContent=Math.round(zoom*100)+"%"}
 function render(){const m=world.map,w=m.width,h=m.height,t=m.tile_size_px;canvas.width=w*t;canvas.height=h*t;const palette={water:"#28617a",grass:"#71934c",dirt:"#9a7049",sand:"#d4bd7d",stone:"#777c78",mountain:"#77766c",snow:"#e2e8e4",mud:"#6c5944"};for(let y=0;y<h;y++)for(let x=0;x<w;x++){const type=m.terrain[y][x];ctx.fillStyle=palette[type]||"#777";ctx.fillRect(x*t,y*t,t,t);const v=m.variation?.[y]?.[x]||1;ctx.fillStyle="rgba(0,0,0,"+((v%4)*.035)+")";ctx.fillRect(x*t,y*t,t,t)}
 const needed=new Set(m.terrain.flat().filter(x=>x!=="water"));Promise.all([...needed].map(async type=>{try{const img=new Image();img.src="./assets/terrain/"+type+"/"+type+"_01.png";await img.decode();for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(m.terrain[y][x]===type)ctx.drawImage(img,x*t,y*t,t,t)}catch(e){}})).then(()=>{if(m.town_site){const a=m.town_site;ctx.strokeStyle="#f3e6a1";ctx.lineWidth=3;ctx.setLineDash([10,7]);ctx.strokeRect(a.x*t,a.y*t,a.width*t,a.height*t);ctx.setLineDash([])}if(window.EmergenceTrees)window.EmergenceTrees.draw(ctx,world.trees,m.tile_size_px)})}
 function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{if(!world)return;world.simulation.lastSavedAt=new Date().toISOString();try{await writeSave(world);statusEl.textContent="All changes saved on this device"}catch(e){statusEl.textContent="Local save unavailable";detailEl.textContent="Your browser may be blocking local storage.";console.error(e)}},250)}
