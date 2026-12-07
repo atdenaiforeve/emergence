@@ -33,7 +33,7 @@ function startCharacterAnimation(){
    const people=[...(world.simulation.inhabitants||[])].sort((a,b)=>a.y-b.y);
    for(const p of people){
     const frame=window.EmergenceCharacters.frameAt(p.animation||"idle",now+(p.id.charCodeAt(p.id.length-1)*173));
-    const x=(p.x+.5)*t-16,y=(p.y+.5)*t-48;
+    const idleBob=(p.animation||"idle")==="idle"?Math.sin(now/420+p.id.charCodeAt(p.id.length-1))*.65:0;const x=(p.x+.5)*t-16,y=(p.y+.5)*t-48+idleBob;
     window.EmergenceCharacters.drawLoaded(actorCtx,p.spriteId||p.id,p.direction||"south",frame,x,y,1);
     actorCtx.font="bold 8px system-ui";
     const label=p.name||p.id,w=actorCtx.measureText(label).width+8;
