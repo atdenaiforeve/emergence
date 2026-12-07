@@ -320,6 +320,17 @@
       "maxHealth": 2,
       "meatYield": 4,
       "huntProgress": 0
+    },
+    {
+      "id": "deer_08",
+      "x": 31,
+      "y": 18,
+      "species": "deer",
+      "state": "alive",
+      "health": 2,
+      "maxHealth": 2,
+      "meatYield": 4,
+      "huntProgress": 0
     }
   ]
 }

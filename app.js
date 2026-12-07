@@ -15,7 +15,7 @@ async function ensureInhabitants(){
  let changed=false;
  for(const [id,name,gender,x,y] of [["inhabitant_01","Mara","woman",38,44],["inhabitant_02","Elise","woman",41,45],["inhabitant_03","Nia","woman",44,44],["inhabitant_04","Tess","woman",55,44],["inhabitant_05","Rowan","man",39,56],["inhabitant_06","Cal","man",43,57],["inhabitant_07","Jules","man",53,57],["inhabitant_08","Amir","man",55,56]]){
   let person=world.simulation.inhabitants.find(p=>p.id===id);
-  if(!person){const def=data.characters.find(c=>c.id===id);person={id,name,gender,spriteId:id,sprite:def.bodySprite,x,y,direction:"south",state:"idle",animation:"idle",clothingLayers:[],createdAt:new Date().toISOString()};world.simulation.inhabitants.push(person);changed=true}
+  if(!person){const def=data.characters.find(c=>c.id===id);person={id,name,gender,spriteId:id,sprite:def.bodySprite,x,y,direction:"south",state:"idle",animation:"idle",clothingLayers:[],inventory:{berries:0,meat:0},hunger:100,createdAt:new Date().toISOString()};world.simulation.inhabitants.push(person);changed=true}
   else{if(!person.spriteId){person.spriteId=id;changed=true}if(!person.name){person.name=name;changed=true}if(!person.gender){person.gender=gender;changed=true}if(typeof person.x!=="number"){person.x=x;changed=true}if(typeof person.y!=="number"){person.y=y;changed=true}if(!person.direction){person.direction="south";changed=true}if(!person.animation){person.animation="idle";changed=true}if(!Array.isArray(person.clothingLayers)){person.clothingLayers=[];changed=true}if(!person.inventory){person.inventory={berries:0,meat:0};changed=true}if(typeof person.hunger!=="number"){person.hunger=100;changed=true}}
  }
  if(changed)await writeSave(world);
