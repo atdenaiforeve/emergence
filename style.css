@@ -23,3 +23,6 @@
 .world-clock button{min-width:82px;height:36px;padding:0 14px;border:1px solid #d3b66b66;border-radius:9px;background:#294337;color:#f2f0df;font-size:12px;font-weight:700;cursor:pointer;touch-action:manipulation}
 .world-clock button:active{background:#355b47}
 @media(max-width:600px){.world-clock{padding:11px 12px}.world-clock-readout{gap:7px 10px}.world-clock-readout strong{font-size:15px}.world-clock-readout .eyebrow{width:100%}}
+
+#map-stage #lighting{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:4;pointer-events:none;max-width:none;border-radius:8px;background:transparent}
+@media(max-width:600px){#map-stage #lighting{left:0;transform:none}}

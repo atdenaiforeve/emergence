@@ -2,7 +2,7 @@
 "use strict";
 const DB_NAME="emergence-permanent-world",STORE="worlds",WORLD_KEY="world-001",MAP_URL="./world/first_island.json";
 const statusEl=document.getElementById("save-status"),detailEl=document.getElementById("save-detail"),stateEl=document.getElementById("world-state");
-const canvas=document.getElementById("map"),ctx=canvas.getContext("2d"),actorCanvas=document.getElementById("actors"),actorCtx=actorCanvas.getContext("2d"),wrap=document.getElementById("map-wrap"),stage=document.getElementById("map-stage");
+const canvas=document.getElementById("map"),ctx=canvas.getContext("2d"),actorCanvas=document.getElementById("actors"),actorCtx=actorCanvas.getContext("2d"),lightingCanvas=document.getElementById("lighting"),lightingCtx=lightingCanvas.getContext("2d"),wrap=document.getElementById("map-wrap"),stage=document.getElementById("map-stage");
 const zoomLabel=document.getElementById("zoom-level");
 let world=null,db=null,saveTimer=null,zoom=1,baseWidth=850,pointers=new Map(),drag=null,pinchStart=null,clockTimer=null,lastClockTick=0,lastClockSave=0;
 function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
@@ -22,9 +22,9 @@ async function ensureInhabitants(){
  await window.EmergenceCharacters.preload();
 }
 function startCharacterAnimation(){
- actorCanvas.width=canvas.width;actorCanvas.height=canvas.height;
+ actorCanvas.width=canvas.width;actorCanvas.height=canvas.height;lightingCanvas.width=canvas.width;lightingCanvas.height=canvas.height;
  actorCanvas.style.width=canvas.style.width||baseWidth+"px";
- actorCanvas.style.height=canvas.style.height||"auto";
+ actorCanvas.style.height=canvas.style.height||"auto";lightingCanvas.style.width=canvas.style.width||baseWidth+"px";lightingCanvas.style.height=canvas.style.height||"auto";
  let last=0;
  function tick(now){
   if(now-last>65){
@@ -49,7 +49,7 @@ function startCharacterAnimation(){
 }
 function updateMapInfo(){document.getElementById("map-size").textContent=world.map.width+" × "+world.map.height+" tiles · "+(world.map.width*world.map.tile_size_px)+" px";document.getElementById("town-info").textContent="Reserved town meadow · capacity target "+world.map.town_site.capacity_target;const peopleInfo=document.getElementById("people-info");if(peopleInfo)peopleInfo.textContent=(world.simulation.inhabitants||[]).length+" inhabitants";const treeInfo=document.getElementById("tree-info");if(treeInfo)treeInfo.textContent=(world.trees||[]).filter(t=>t.state==="standing").length+" standing trees · "+(world.trees||[]).filter(t=>t.state==="stump").length+" stumps";const foodInfo=document.getElementById("food-info");if(foodInfo)foodInfo.textContent=(world.wildlife?.deer||[]).filter(d=>d.state==="alive").length+" deer · "+(world.wildlife?.bushes||[]).filter(b=>b.berries>0).length+" berry bushes with fruit"}
 function fitMap(){baseWidth=Math.max(240,Math.min(wrap.clientWidth-24,850));applyZoom(1)}
-function applyZoom(next,anchorX=null,anchorY=null){const oldW=parseFloat(canvas.style.width)||baseWidth,oldH=parseFloat(canvas.style.height)||oldW*(canvas.height/canvas.width);zoom=Math.max(.5,Math.min(4,next));const newW=baseWidth*zoom,newH=newW*(canvas.height/canvas.width);const ax=anchorX??wrap.clientWidth/2,ay=anchorY??wrap.clientHeight/2;const contentX=wrap.scrollLeft+ax,contentY=wrap.scrollTop+ay;canvas.style.width=newW+"px";canvas.style.height=newH+"px";actorCanvas.style.width=newW+"px";actorCanvas.style.height=newH+"px";stage.style.width=Math.max(wrap.clientWidth-24,newW)+"px";stage.style.height=newH+"px";wrap.scrollLeft=(contentX*(newW/oldW))-ax;wrap.scrollTop=(contentY*(newH/oldH))-ay;zoomLabel.textContent=Math.round(zoom*100)+"%"}
+function applyZoom(next,anchorX=null,anchorY=null){const oldW=parseFloat(canvas.style.width)||baseWidth,oldH=parseFloat(canvas.style.height)||oldW*(canvas.height/canvas.width);zoom=Math.max(.5,Math.min(4,next));const newW=baseWidth*zoom,newH=newW*(canvas.height/canvas.width);const ax=anchorX??wrap.clientWidth/2,ay=anchorY??wrap.clientHeight/2;const contentX=wrap.scrollLeft+ax,contentY=wrap.scrollTop+ay;canvas.style.width=newW+"px";canvas.style.height=newH+"px";actorCanvas.style.width=newW+"px";actorCanvas.style.height=newH+"px";lightingCanvas.style.width=newW+"px";lightingCanvas.style.height=newH+"px";stage.style.width=Math.max(wrap.clientWidth-24,newW)+"px";stage.style.height=newH+"px";wrap.scrollLeft=(contentX*(newW/oldW))-ax;wrap.scrollTop=(contentY*(newH/oldH))-ay;zoomLabel.textContent=Math.round(zoom*100)+"%"}
 function render(){const m=world.map,w=m.width,h=m.height,t=m.tile_size_px;canvas.width=w*t;canvas.height=h*t;const palette={water:"#28617a",grass:"#71934c",dirt:"#9a7049",sand:"#d4bd7d",stone:"#777c78",mountain:"#77766c",snow:"#e2e8e4",mud:"#6c5944"};for(let y=0;y<h;y++)for(let x=0;x<w;x++){const type=m.terrain[y][x];ctx.fillStyle=palette[type]||"#777";ctx.fillRect(x*t,y*t,t,t);const v=m.variation?.[y]?.[x]||1;ctx.fillStyle="rgba(0,0,0,"+((v%4)*.035)+")";ctx.fillRect(x*t,y*t,t,t)}
 const needed=new Set(m.terrain.flat().filter(x=>x!=="water"));Promise.all([...needed].map(async type=>{try{const img=new Image();img.src="./assets/terrain/"+type+"/"+type+"_01.png";await img.decode();for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(m.terrain[y][x]===type)ctx.drawImage(img,x*t,y*t,t,t)}catch(e){}})).then(()=>{if(m.town_site){const a=m.town_site;ctx.strokeStyle="#f3e6a1";ctx.lineWidth=3;ctx.setLineDash([10,7]);ctx.strokeRect(a.x*t,a.y*t,a.width*t,a.height*t);ctx.setLineDash([])}if(window.EmergenceTrees)window.EmergenceTrees.draw(ctx,world.trees,m.tile_size_px);if(window.EmergenceEcology)window.EmergenceEcology.drawBushes(ctx,world.wildlife?.bushes,m.tile_size_px)})}
 
@@ -59,6 +59,24 @@ function ensureWorldClock(){
  if(!sim.worldClock||typeof sim.worldClock.elapsedMinutes!=="number")sim.worldClock={elapsedMinutes:Math.max(0,(sim.day-1)*1440),paused:false};
  if(typeof sim.worldClock.paused!=="boolean")sim.worldClock.paused=false;
  sim.day=Math.floor(sim.worldClock.elapsedMinutes/1440)+1;
+}
+function updateDayNightLighting(){
+ const minute=((world.simulation.worldClock.elapsedMinutes%1440)+1440)%1440;
+ const hour=minute/60;
+ const daylight=Math.max(0,Math.sin(((hour-6)/12)*Math.PI));
+ const darkness=0.62*(1-daylight);
+ lightingCtx.clearRect(0,0,lightingCanvas.width,lightingCanvas.height);
+ if(darkness>0.005){
+  lightingCtx.fillStyle="rgba(9,18,43,"+darkness.toFixed(3)+")";
+  lightingCtx.fillRect(0,0,lightingCanvas.width,lightingCanvas.height);
+ }
+ const dawn=Math.max(0,1-Math.abs(hour-6)/1.8);
+ const dusk=Math.max(0,1-Math.abs(hour-18)/1.8);
+ const warm=Math.max(dawn,dusk)*0.12;
+ if(warm>0.005){
+  lightingCtx.fillStyle="rgba(224,126,65,"+warm.toFixed(3)+")";
+  lightingCtx.fillRect(0,0,lightingCanvas.width,lightingCanvas.height);
+ }
 }
 function updateWorldClockDisplay(){
  const clock=world.simulation.worldClock,minutes=Math.floor(clock.elapsedMinutes)%1440;
@@ -75,7 +93,7 @@ function startWorldClock(){
   world.simulation.worldClock.paused=!world.simulation.worldClock.paused;
   lastClockTick=performance.now();updateWorldClockDisplay();scheduleSave();
  });
- updateWorldClockDisplay();
+ updateWorldClockDisplay();updateDayNightLighting();
  lastClockTick=performance.now();
  if(clockTimer)clearInterval(clockTimer);
  clockTimer=setInterval(()=>{
@@ -87,7 +105,7 @@ function startWorldClock(){
   const oldDay=world.simulation.day||1;
   clock.elapsedMinutes+=delta;
   world.simulation.day=Math.floor(clock.elapsedMinutes/1440)+1;
-  updateWorldClockDisplay();
+  updateWorldClockDisplay();updateDayNightLighting();
   if(world.simulation.day!==oldDay&&window.EmergenceEcology)window.EmergenceEcology.updateDay(world);
   if(now-lastClockSave>5000){lastClockSave=now;scheduleSave()}
  },250);
