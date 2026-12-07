@@ -12,7 +12,13 @@
 <main>
 <section class="intro"><p class="eyebrow">WORLD 001 · PERMANENT WORLD</p><h1>The Island</h1><p>This is the one world. It is loaded from your device save whenever you return.</p></section>
 <section class="world-panel">
-<div class="map-wrap"><canvas id="map" aria-label="Map of the permanent island"></canvas></div>
+<div class="map-tools" aria-label="Map controls">
+<button id="zoom-out" type="button" aria-label="Zoom out">−</button>
+<button id="zoom-reset" type="button">Reset</button>
+<button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+<span id="zoom-level">100%</span>
+</div>
+<div class="map-wrap" id="map-wrap"><div class="map-stage" id="map-stage"><canvas id="map" aria-label="Map of the permanent island"></canvas></div></div>
 <div class="map-footer"><span id="map-size">Loading map…</span><span id="town-info">Town meadow reserved for 8 inhabitants</span></div>
 </section>
 <section class="details">
