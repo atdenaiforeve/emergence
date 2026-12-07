@@ -1,0 +1,325 @@
+{
+  "format": "emergence.wildlife.v1",
+  "seed": 731942,
+  "bushes": [
+    {
+      "id": "berry_01",
+      "x": 46,
+      "y": 17,
+      "kind": "berry_bush",
+      "berries": 4,
+      "maxBerries": 4,
+      "regrowAfterDays": 2,
+      "depletedOnDay": null
+    },
+    {
+      "id": "berry_02",
+      "x": 49,
+      "y": 18,
+      "kind": "berry_bush",
+      "berries": 4,
+      "maxBerries": 4,
+      "regrowAfterDays": 2,
+      "depletedOnDay": null
+    },
+    {
+      "id": "berry_03",
+      "x": 56,
+      "y": 21,
+      "kind": "berry_bush",
+      "berries": 4,
+      "maxBerries": 4,
+      "regrowAfterDays": 2,
+      "depletedOnDay": null
+    },
+    {
+      "id": "berry_04",
+      "x": 59,
+      "y": 21,
+      "kind": "berry_bush",
+      "berries": 4,
+      "maxBerries": 4,
+      "regrowAfterDays": 2,
+      "depletedOnDay": null
+    },
+    {
+      "id": "berry_05",
+      "x": 53,
+      "y": 24,
+      "kind": "berry_bush",
+      "berries": 4,
+      "maxBerries": 4,
+      "regrowAfterDays": 2,
+      "depletedOnDay": null
+    },
+    {
+      "id": "berry_06",
+      "x": 58,
+      "y": 24,
+      "kind": "berry_bush",
+      "berries": 4,
+      "maxBerries": 4,
+      "regrowAfterDays": 2,
+      "depletedOnDay": null
+    },
+    {
+      "id": "berry_07",
+      "x": 65,
+      "y": 24,
+      "kind": "berry_bush",
+      "berries": 4,
+      "maxBerries": 4,
+      "regrowAfterDays": 2,
+      "depletedOnDay": null
+    },
+    {
+      "id": "berry_08",
+      "x": 61,
+      "y": 26,
+      "kind": "berry_bush",
+      "berries": 4,
+      "maxBerries": 4,
+      "regrowAfterDays": 2,
+      "depletedOnDay": null
+    },
+    {
+      "id": "berry_09",
+      "x": 58,
+      "y": 28,
+      "kind": "berry_bush",
+      "berries": 4,
+      "maxBerries": 4,
+      "regrowAfterDays": 2,
+      "depletedOnDay": null
+    },
+    {
+      "id": "berry_10",
+      "x": 64,
+      "y": 37,
+      "kind": "berry_bush",
+      "berries": 4,
+      "maxBerries": 4,
+      "regrowAfterDays": 2,
+      "depletedOnDay": null
+    },
+    {
+      "id": "berry_11",
+      "x": 70,
+      "y": 37,
+      "kind": "berry_bush",
+      "berries": 4,
+      "maxBerries": 4,
+      "regrowAfterDays": 2,
+      "depletedOnDay": null
+    },
+    {
+      "id": "berry_12",
+      "x": 73,
+      "y": 37,
+      "kind": "berry_bush",
+      "berries": 4,
+      "maxBerries": 4,
+      "regrowAfterDays": 2,
+      "depletedOnDay": null
+    },
+    {
+      "id": "berry_13",
+      "x": 25,
+      "y": 38,
+      "kind": "berry_bush",
+      "berries": 4,
+      "maxBerries": 4,
+      "regrowAfterDays": 2,
+      "depletedOnDay": null
+    },
+    {
+      "id": "berry_14",
+      "x": 67,
+      "y": 38,
+      "kind": "berry_bush",
+      "berries": 4,
+      "maxBerries": 4,
+      "regrowAfterDays": 2,
+      "depletedOnDay": null
+    },
+    {
+      "id": "berry_15",
+      "x": 71,
+      "y": 40,
+      "kind": "berry_bush",
+      "berries": 4,
+      "maxBerries": 4,
+      "regrowAfterDays": 2,
+      "depletedOnDay": null
+    },
+    {
+      "id": "berry_16",
+      "x": 23,
+      "y": 41,
+      "kind": "berry_bush",
+      "berries": 4,
+      "maxBerries": 4,
+      "regrowAfterDays": 2,
+      "depletedOnDay": null
+    },
+    {
+      "id": "berry_17",
+      "x": 66,
+      "y": 41,
+      "kind": "berry_bush",
+      "berries": 4,
+      "maxBerries": 4,
+      "regrowAfterDays": 2,
+      "depletedOnDay": null
+    },
+    {
+      "id": "berry_18",
+      "x": 57,
+      "y": 42,
+      "kind": "berry_bush",
+      "berries": 4,
+      "maxBerries": 4,
+      "regrowAfterDays": 2,
+      "depletedOnDay": null
+    },
+    {
+      "id": "berry_19",
+      "x": 60,
+      "y": 43,
+      "kind": "berry_bush",
+      "berries": 4,
+      "maxBerries": 4,
+      "regrowAfterDays": 2,
+      "depletedOnDay": null
+    },
+    {
+      "id": "berry_20",
+      "x": 71,
+      "y": 43,
+      "kind": "berry_bush",
+      "berries": 4,
+      "maxBerries": 4,
+      "regrowAfterDays": 2,
+      "depletedOnDay": null
+    },
+    {
+      "id": "berry_21",
+      "x": 74,
+      "y": 43,
+      "kind": "berry_bush",
+      "berries": 4,
+      "maxBerries": 4,
+      "regrowAfterDays": 2,
+      "depletedOnDay": null
+    },
+    {
+      "id": "berry_22",
+      "x": 16,
+      "y": 44,
+      "kind": "berry_bush",
+      "berries": 4,
+      "maxBerries": 4,
+      "regrowAfterDays": 2,
+      "depletedOnDay": null
+    },
+    {
+      "id": "berry_23",
+      "x": 64,
+      "y": 44,
+      "kind": "berry_bush",
+      "berries": 4,
+      "maxBerries": 4,
+      "regrowAfterDays": 2,
+      "depletedOnDay": null
+    },
+    {
+      "id": "berry_24",
+      "x": 67,
+      "y": 44,
+      "kind": "berry_bush",
+      "berries": 4,
+      "maxBerries": 4,
+      "regrowAfterDays": 2,
+      "depletedOnDay": null
+    }
+  ],
+  "deer": [
+    {
+      "id": "deer_01",
+      "x": 43,
+      "y": 22,
+      "species": "deer",
+      "state": "alive",
+      "health": 2,
+      "maxHealth": 2,
+      "meatYield": 4,
+      "huntProgress": 0
+    },
+    {
+      "id": "deer_02",
+      "x": 61,
+      "y": 34,
+      "species": "deer",
+      "state": "alive",
+      "health": 2,
+      "maxHealth": 2,
+      "meatYield": 4,
+      "huntProgress": 0
+    },
+    {
+      "id": "deer_03",
+      "x": 27,
+      "y": 42,
+      "species": "deer",
+      "state": "alive",
+      "health": 2,
+      "maxHealth": 2,
+      "meatYield": 4,
+      "huntProgress": 0
+    },
+    {
+      "id": "deer_04",
+      "x": 20,
+      "y": 55,
+      "species": "deer",
+      "state": "alive",
+      "health": 2,
+      "maxHealth": 2,
+      "meatYield": 4,
+      "huntProgress": 0
+    },
+    {
+      "id": "deer_05",
+      "x": 78,
+      "y": 51,
+      "species": "deer",
+      "state": "alive",
+      "health": 2,
+      "maxHealth": 2,
+      "meatYield": 4,
+      "huntProgress": 0
+    },
+    {
+      "id": "deer_06",
+      "x": 47,
+      "y": 70,
+      "species": "deer",
+      "state": "alive",
+      "health": 2,
+      "maxHealth": 2,
+      "meatYield": 4,
+      "huntProgress": 0
+    },
+    {
+      "id": "deer_07",
+      "x": 33,
+      "y": 29,
+      "species": "deer",
+      "state": "alive",
+      "health": 2,
+      "maxHealth": 2,
+      "meatYield": 4,
+      "huntProgress": 0
+    }
+  ]
+}
