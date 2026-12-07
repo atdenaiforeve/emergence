@@ -1,0 +1,91 @@
+{
+  "format": "emergence.character-sprites.v1",
+  "frameWidth": 32,
+  "frameHeight": 48,
+  "columns": 4,
+  "rows": 4,
+  "directions": [
+    "south",
+    "west",
+    "east",
+    "north"
+  ],
+  "framesPerDirection": 4,
+  "animations": {
+    "idle": {
+      "frames": [
+        0,
+        2
+      ],
+      "fps": 2
+    },
+    "walk": {
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 8
+    }
+  },
+  "clothing": "Clothing is intentionally excluded from body sprite sheets. Future garments must be independent transparent overlay layers.",
+  "characters": [
+    {
+      "id": "inhabitant_01",
+      "name": "Mara",
+      "gender": "woman",
+      "bodySprite": "./assets/characters/inhabitant_01.svg",
+      "clothingLayers": []
+    },
+    {
+      "id": "inhabitant_02",
+      "name": "Elise",
+      "gender": "woman",
+      "bodySprite": "./assets/characters/inhabitant_02.svg",
+      "clothingLayers": []
+    },
+    {
+      "id": "inhabitant_03",
+      "name": "Nia",
+      "gender": "woman",
+      "bodySprite": "./assets/characters/inhabitant_03.svg",
+      "clothingLayers": []
+    },
+    {
+      "id": "inhabitant_04",
+      "name": "Tess",
+      "gender": "woman",
+      "bodySprite": "./assets/characters/inhabitant_04.svg",
+      "clothingLayers": []
+    },
+    {
+      "id": "inhabitant_05",
+      "name": "Rowan",
+      "gender": "man",
+      "bodySprite": "./assets/characters/inhabitant_05.svg",
+      "clothingLayers": []
+    },
+    {
+      "id": "inhabitant_06",
+      "name": "Cal",
+      "gender": "man",
+      "bodySprite": "./assets/characters/inhabitant_06.svg",
+      "clothingLayers": []
+    },
+    {
+      "id": "inhabitant_07",
+      "name": "Jules",
+      "gender": "man",
+      "bodySprite": "./assets/characters/inhabitant_07.svg",
+      "clothingLayers": []
+    },
+    {
+      "id": "inhabitant_08",
+      "name": "Amir",
+      "gender": "man",
+      "bodySprite": "./assets/characters/inhabitant_08.svg",
+      "clothingLayers": []
+    }
+  ]
+}
