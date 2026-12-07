@@ -5,7 +5,7 @@ const statusEl=document.getElementById("save-status"),detailEl=document.getEleme
 const canvas=document.getElementById("map"),ctx=canvas.getContext("2d"),actorCanvas=document.getElementById("actors"),actorCtx=actorCanvas.getContext("2d"),wrap=document.getElementById("map-wrap"),stage=document.getElementById("map-stage");
 const zoomLabel=document.getElementById("zoom-level");
 let world=null,db=null,saveTimer=null,zoom=1,baseWidth=850,pointers=new Map(),drag=null,pinchStart=null;
-function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)}}
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 function readSave(){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readonly"),req=tx.objectStore(STORE).get(WORLD_KEY);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error)})}
 function writeSave(value){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).put(value,WORLD_KEY);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})}
 async function loadWorld(){db=await openDB();const saved=await readSave();if(saved&&saved.map&&saved.map.format==="emergence.tilemap.v1"){world=saved;statusEl.textContent="Loaded your saved island";stateEl.textContent="Continuing saved world";detailEl.textContent="Your island and local world state were restored from this device."}else{const response=await fetch(MAP_URL,{cache:"no-store"});if(!response.ok)throw new Error("Could not load the permanent island map.");const map=await response.json();world={schema:"emergence.local-save.v1",worldId:WORLD_KEY,map,simulation:{createdAt:new Date().toISOString(),lastSavedAt:new Date().toISOString(),day:1,elapsedSeconds:0,inhabitants:[],buildings:[],events:[]}};await writeSave(world);statusEl.textContent="Permanent island saved to this device";stateEl.textContent="First save created";detailEl.textContent="The original island has been saved locally. Next time, this exact world will load instead of being regenerated."}if(!Array.isArray(world.trees)){const response=await fetch("./world/trees.json",{cache:"no-store"});if(!response.ok)throw new Error("Could not load the island trees.");const data=await response.json();world.trees=data.trees.map(t=>({...t}));await writeSave(world)}if(!world.wildlife){const response=await fetch("./world/wildlife.json",{cache:"no-store"});if(!response.ok)throw new Error("Could not load island wildlife.");world.wildlife=await response.json();await writeSave(world)}await ensureInhabitants();await window.EmergenceEcology.preload();render();updateMapInfo();fitMap();startCharacterAnimation()}
@@ -31,7 +31,8 @@ function startCharacterAnimation(){
    actorCtx.clearRect(0,0,actorCanvas.width,actorCanvas.height);
    const t=world.map.tile_size_px;
    const people=[...(world.simulation.inhabitants||[])].sort((a,b)=>a.y-b.y);
-   if(window.EmergenceEcology)window.EmergenceEcology.drawDeer(actorCtx,world.wildlife?.deer,t,now);\n   for(const p of people){
+   if(window.EmergenceEcology)window.EmergenceEcology.drawDeer(actorCtx,world.wildlife?.deer,t,now);
+   for(const p of people){
     const frame=window.EmergenceCharacters.frameAt(p.animation||"idle",now+(p.id.charCodeAt(p.id.length-1)*173));
     const idleBob=(p.animation||"idle")==="idle"?Math.sin(now/420+p.id.charCodeAt(p.id.length-1))*.65:0;const x=(p.x+.5)*t-16,y=(p.y+.5)*t-48+idleBob;
     window.EmergenceCharacters.drawLoaded(actorCtx,p.spriteId||p.id,p.direction||"south",frame,x,y,1);
@@ -59,6 +60,7 @@ function endPointer(e){pointers.delete(e.pointerId);if(pointers.size<2)pinchStar
 wrap.addEventListener("pointerup",endPointer);wrap.addEventListener("pointercancel",endPointer);wrap.addEventListener("wheel",e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();const r=wrap.getBoundingClientRect();applyZoom(zoom*(e.deltaY<0?1.12:.89),e.clientX-r.left,e.clientY-r.top)}},{passive:false});
 window.addEventListener("resize",()=>{const old=baseWidth;fitMap();if(old>0&&zoom!==1)applyZoom(zoom)});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")scheduleSave()});window.addEventListener("pagehide",()=>{if(world){world.simulation.lastSavedAt=new Date().toISOString();writeSave(world).catch(()=>{})}});
-window.addEventListener("emergence:trees-changed",()=>{render();scheduleSave();updateMapInfo()});\nwindow.addEventListener("emergence:ecology-changed",()=>{render();scheduleSave();updateMapInfo()});
+window.addEventListener("emergence:trees-changed",()=>{render();scheduleSave();updateMapInfo()});
+window.addEventListener("emergence:ecology-changed",()=>{render();scheduleSave();updateMapInfo()});
 loadWorld().catch(err=>{statusEl.textContent="Could not open the island";stateEl.textContent="World load error";detailEl.textContent=err.message;console.error(err)});
 })();
