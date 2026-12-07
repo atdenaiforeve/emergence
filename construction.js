@@ -3,6 +3,8 @@
 "use strict";
 const SIZES={town_hall:{width:7,height:6},house:{width:4,height:4}};
 const COSTS={town_hall:{wood:30,stone:20},house:{wood:15,stone:5}};
+const ART={};
+function buildingArt(type){if(!ART[type]){const img=new Image();img.src="./assets/buildings/"+type+".png";ART[type]=img;}return ART[type];}
 function ensure(world){
  const sim=world.simulation;let changed=false;
  if(!sim.resources){sim.resources={wood:0,stone:0};changed=true}
@@ -58,7 +60,34 @@ function mineStone(world,workerId,x,y){
  world.simulation.resources.stone+=1;world.simulation.events=world.simulation.events||[];world.simulation.events.push({type:"stone_gathered",workerId,x,y,amount:1});window.dispatchEvent(new Event("emergence:construction-changed"));return {ok:true,stone:world.simulation.resources.stone};
 }
 function draw(ctx,world,tile){
- for(const s of sites(world)){const x=s.x*tile,y=s.y*tile,w=s.width*tile,h=s.height*tile;ctx.save();ctx.fillStyle=s.status==="complete"?"rgba(65,150,104,.10)":"rgba(225,194,103,.12)";ctx.fillRect(x,y,w,h);ctx.strokeStyle=s.status==="complete"?"#83c99b":"#f0d27c";ctx.lineWidth=2;ctx.setLineDash(s.status==="complete"?[]:[8,5]);ctx.strokeRect(x+1,y+1,w-2,h-2);ctx.setLineDash([]);ctx.font="bold 11px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";const label=(s.type==="town_hall"?"TOWN HALL":"HOUSE")+" · "+(s.ownerName||s.ownerId),tw=ctx.measureText(label).width+10;ctx.fillStyle="rgba(13,25,20,.88)";ctx.fillRect(x+w/2-tw/2,y+h/2-8,tw,16);ctx.fillStyle="#f5efd8";ctx.fillText(label,x+w/2,y+h/2);if(s.status!=="complete"&&s.progress>0){ctx.fillStyle="#15221c";ctx.fillRect(x+5,y+h-9,w-10,4);ctx.fillStyle="#d8bd72";ctx.fillRect(x+5,y+h-9,(w-10)*s.progress/100)}ctx.restore()}
+ for(const s of sites(world)){
+  const x=s.x*tile,y=s.y*tile,w=s.width*tile,h=s.height*tile;
+  ctx.save();
+  if(s.status==="complete"){
+   const img=buildingArt(s.type);
+   if(img.complete&&img.naturalWidth){
+    const pad=2;
+    ctx.drawImage(img,x+pad,y+pad,w-pad*2,h-pad*2);
+   }else{
+    ctx.fillStyle="rgba(65,150,104,.18)";ctx.fillRect(x,y,w,h);
+    ctx.strokeStyle="#83c99b";ctx.lineWidth=2;ctx.strokeRect(x+1,y+1,w-2,h-2);
+   }
+   ctx.font="bold 10px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
+   const label=s.type==="town_hall"?"TOWN HALL": "HOUSE";
+   const tw=ctx.measureText(label).width+10;
+   ctx.fillStyle="rgba(13,25,20,.88)";ctx.fillRect(x+w/2-tw/2,y+h-17,tw,14);
+   ctx.fillStyle="#f5efd8";ctx.fillText(label,x+w/2,y+h-10);
+  }else{
+   ctx.fillStyle="rgba(225,194,103,.12)";ctx.fillRect(x,y,w,h);
+   ctx.strokeStyle="#f0d27c";ctx.lineWidth=2;ctx.setLineDash([8,5]);ctx.strokeRect(x+1,y+1,w-2,h-2);ctx.setLineDash([]);
+   ctx.font="bold 11px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
+   const label=(s.type==="town_hall"?"TOWN HALL":"HOUSE")+" · "+(s.ownerName||s.ownerId),tw=ctx.measureText(label).width+10;
+   ctx.fillStyle="rgba(13,25,20,.88)";ctx.fillRect(x+w/2-tw/2,y+h/2-8,tw,16);
+   ctx.fillStyle="#f5efd8";ctx.fillText(label,x+w/2,y+h/2);
+   if(s.progress>0){ctx.fillStyle="#15221c";ctx.fillRect(x+5,y+h-9,w-10,4);ctx.fillStyle="#d8bd72";ctx.fillRect(x+5,y+h-9,(w-10)*s.progress/100)}
+  }
+  ctx.restore();
+ }
 }
 window.EmergenceConstruction={ensure,canPlace,placeBlueprint,workOnBlueprint,mineStone,draw,sizes:SIZES,costs:COSTS};
 })();
