@@ -25,9 +25,11 @@ function chop(world,treeId,workerId,effort=1){
   tree.state="stump";
   const resources=world.simulation.resources||(world.simulation.resources={});
   resources.wood=(resources.wood||0)+tree.woodYield;
-  world.simulation.events.push({type:"tree_felled",treeId:tree.id,workerId,wood:tree.woodYield,at:new Date().toISOString()});
+  world.simulation.events=world.simulation.events||[];world.simulation.events.push({type:"tree_felled",treeId:tree.id,workerId,wood:tree.woodYield,at:new Date().toISOString()});
+  window.dispatchEvent(new Event("emergence:trees-changed"));
   return {ok:true,felled:true,wood:tree.woodYield};
  }
+ window.dispatchEvent(new Event("emergence:trees-changed"));
  return {ok:true,felled:false,remaining:tree.maxHealth-tree.chopProgress};
 }
 window.EmergenceTrees={draw,getWorkTarget,chop};
