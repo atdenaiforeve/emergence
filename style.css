@@ -14,3 +14,12 @@
 .person-stats span{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#9fb69f}
 .person-stats strong{font-size:13px;font-weight:650;color:#f0f0df}
 @media(max-width:600px){.person-panel{margin:0 6px 6px}.person-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+
+.world-clock{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 18px;background:#192d26;border-bottom:1px solid #ffffff18}
+.world-clock-readout{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.world-clock-readout .eyebrow{font-size:9px}
+.world-clock-readout strong{font-size:17px;letter-spacing:.04em;color:#f0f0df;font-variant-numeric:tabular-nums}
+.world-clock-readout>span:last-child{font-size:11px;color:#9fb69f}
+.world-clock button{min-width:82px;height:36px;padding:0 14px;border:1px solid #d3b66b66;border-radius:9px;background:#294337;color:#f2f0df;font-size:12px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.world-clock button:active{background:#355b47}
+@media(max-width:600px){.world-clock{padding:11px 12px}.world-clock-readout{gap:7px 10px}.world-clock-readout strong{font-size:15px}.world-clock-readout .eyebrow{width:100%}}

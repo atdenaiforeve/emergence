@@ -4,11 +4,11 @@ const DB_NAME="emergence-permanent-world",STORE="worlds",WORLD_KEY="world-001",M
 const statusEl=document.getElementById("save-status"),detailEl=document.getElementById("save-detail"),stateEl=document.getElementById("world-state");
 const canvas=document.getElementById("map"),ctx=canvas.getContext("2d"),actorCanvas=document.getElementById("actors"),actorCtx=actorCanvas.getContext("2d"),wrap=document.getElementById("map-wrap"),stage=document.getElementById("map-stage");
 const zoomLabel=document.getElementById("zoom-level");
-let world=null,db=null,saveTimer=null,zoom=1,baseWidth=850,pointers=new Map(),drag=null,pinchStart=null;
+let world=null,db=null,saveTimer=null,zoom=1,baseWidth=850,pointers=new Map(),drag=null,pinchStart=null,clockTimer=null,lastClockTick=0,lastClockSave=0;
 function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 function readSave(){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readonly"),req=tx.objectStore(STORE).get(WORLD_KEY);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error)})}
 function writeSave(value){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).put(value,WORLD_KEY);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})}
-async function loadWorld(){db=await openDB();const saved=await readSave();if(saved&&saved.map&&saved.map.format==="emergence.tilemap.v1"){world=saved;statusEl.textContent="Loaded your saved island";stateEl.textContent="Continuing saved world";detailEl.textContent="Your island and local world state were restored from this device."}else{const response=await fetch(MAP_URL,{cache:"no-store"});if(!response.ok)throw new Error("Could not load the permanent island map.");const map=await response.json();world={schema:"emergence.local-save.v1",worldId:WORLD_KEY,map,simulation:{createdAt:new Date().toISOString(),lastSavedAt:new Date().toISOString(),day:1,elapsedSeconds:0,inhabitants:[],buildings:[],events:[]}};await writeSave(world);statusEl.textContent="Permanent island saved to this device";stateEl.textContent="First save created";detailEl.textContent="The original island has been saved locally. Next time, this exact world will load instead of being regenerated."}if(!Array.isArray(world.trees)){const response=await fetch("./world/trees.json",{cache:"no-store"});if(!response.ok)throw new Error("Could not load the island trees.");const data=await response.json();world.trees=data.trees.map(t=>({...t}));await writeSave(world)}if(!world.wildlife){const response=await fetch("./world/wildlife.json",{cache:"no-store"});if(!response.ok)throw new Error("Could not load island wildlife.");world.wildlife=await response.json();await writeSave(world)}await ensureInhabitants();await window.EmergenceEcology.preload();render();updateMapInfo();fitMap();startCharacterAnimation()}
+async function loadWorld(){db=await openDB();const saved=await readSave();if(saved&&saved.map&&saved.map.format==="emergence.tilemap.v1"){world=saved;statusEl.textContent="Loaded your saved island";stateEl.textContent="Continuing saved world";detailEl.textContent="Your island and local world state were restored from this device."}else{const response=await fetch(MAP_URL,{cache:"no-store"});if(!response.ok)throw new Error("Could not load the permanent island map.");const map=await response.json();world={schema:"emergence.local-save.v1",worldId:WORLD_KEY,map,simulation:{createdAt:new Date().toISOString(),lastSavedAt:new Date().toISOString(),day:1,elapsedSeconds:0,inhabitants:[],buildings:[],events:[]}};await writeSave(world);statusEl.textContent="Permanent island saved to this device";stateEl.textContent="First save created";detailEl.textContent="The original island has been saved locally. Next time, this exact world will load instead of being regenerated."}if(!Array.isArray(world.trees)){const response=await fetch("./world/trees.json",{cache:"no-store"});if(!response.ok)throw new Error("Could not load the island trees.");const data=await response.json();world.trees=data.trees.map(t=>({...t}));await writeSave(world)}if(!world.wildlife){const response=await fetch("./world/wildlife.json",{cache:"no-store"});if(!response.ok)throw new Error("Could not load island wildlife.");world.wildlife=await response.json();await writeSave(world)}await ensureInhabitants();ensureWorldClock();await window.EmergenceEcology.preload();render();updateMapInfo();fitMap();startCharacterAnimation();startWorldClock()}
 async function ensureInhabitants(){
  const data=await window.EmergenceCharacters.manifest();
  world.simulation.inhabitants=Array.isArray(world.simulation.inhabitants)?world.simulation.inhabitants:[];
@@ -53,7 +53,46 @@ function applyZoom(next,anchorX=null,anchorY=null){const oldW=parseFloat(canvas.
 function render(){const m=world.map,w=m.width,h=m.height,t=m.tile_size_px;canvas.width=w*t;canvas.height=h*t;const palette={water:"#28617a",grass:"#71934c",dirt:"#9a7049",sand:"#d4bd7d",stone:"#777c78",mountain:"#77766c",snow:"#e2e8e4",mud:"#6c5944"};for(let y=0;y<h;y++)for(let x=0;x<w;x++){const type=m.terrain[y][x];ctx.fillStyle=palette[type]||"#777";ctx.fillRect(x*t,y*t,t,t);const v=m.variation?.[y]?.[x]||1;ctx.fillStyle="rgba(0,0,0,"+((v%4)*.035)+")";ctx.fillRect(x*t,y*t,t,t)}
 const needed=new Set(m.terrain.flat().filter(x=>x!=="water"));Promise.all([...needed].map(async type=>{try{const img=new Image();img.src="./assets/terrain/"+type+"/"+type+"_01.png";await img.decode();for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(m.terrain[y][x]===type)ctx.drawImage(img,x*t,y*t,t,t)}catch(e){}})).then(()=>{if(m.town_site){const a=m.town_site;ctx.strokeStyle="#f3e6a1";ctx.lineWidth=3;ctx.setLineDash([10,7]);ctx.strokeRect(a.x*t,a.y*t,a.width*t,a.height*t);ctx.setLineDash([])}if(window.EmergenceTrees)window.EmergenceTrees.draw(ctx,world.trees,m.tile_size_px);if(window.EmergenceEcology)window.EmergenceEcology.drawBushes(ctx,world.wildlife?.bushes,m.tile_size_px)})}
 
-function closePersonPanel(){const panel=document.getElementById("person-panel");if(panel)panel.hidden=true}
+
+function ensureWorldClock(){
+ const sim=world.simulation;
+ if(!sim.worldClock||typeof sim.worldClock.elapsedMinutes!=="number")sim.worldClock={elapsedMinutes:Math.max(0,(sim.day-1)*1440),paused:false};
+ if(typeof sim.worldClock.paused!=="boolean")sim.worldClock.paused=false;
+ sim.day=Math.floor(sim.worldClock.elapsedMinutes/1440)+1;
+}
+function updateWorldClockDisplay(){
+ const clock=world.simulation.worldClock,minutes=Math.floor(clock.elapsedMinutes)%1440;
+ const hours=Math.floor(minutes/60),mins=minutes%60;
+ document.getElementById("world-clock-time").textContent="Day "+(Math.floor(clock.elapsedMinutes/1440)+1)+" · "+String(hours).padStart(2,"0")+":"+String(mins).padStart(2,"0");
+ document.getElementById("world-clock-state").textContent=clock.paused?"Paused":"Running";
+ const button=document.getElementById("world-clock-toggle");
+ button.textContent=clock.paused?"Start":"Pause";
+ button.setAttribute("aria-pressed",clock.paused?"true":"false");
+}
+function startWorldClock(){
+ const button=document.getElementById("world-clock-toggle");
+ button.addEventListener("click",()=>{
+  world.simulation.worldClock.paused=!world.simulation.worldClock.paused;
+  lastClockTick=performance.now();updateWorldClockDisplay();scheduleSave();
+ });
+ updateWorldClockDisplay();
+ lastClockTick=performance.now();
+ if(clockTimer)clearInterval(clockTimer);
+ clockTimer=setInterval(()=>{
+  if(!world)return;
+  const now=performance.now(),delta=Math.min(Math.max(0,(now-lastClockTick)/1000),2);
+  lastClockTick=now;
+  const clock=world.simulation.worldClock;
+  if(clock.paused)return;
+  const oldDay=world.simulation.day||1;
+  clock.elapsedMinutes+=delta;
+  world.simulation.day=Math.floor(clock.elapsedMinutes/1440)+1;
+  updateWorldClockDisplay();
+  if(world.simulation.day!==oldDay&&window.EmergenceEcology)window.EmergenceEcology.updateDay(world);
+  if(now-lastClockSave>5000){lastClockSave=now;scheduleSave()}
+ },250);
+}
+\nfunction closePersonPanel(){const panel=document.getElementById("person-panel");if(panel)panel.hidden=true}
 function showPersonPanel(person){
  const panel=document.getElementById("person-panel");if(!panel)return;
  document.getElementById("person-name").textContent=person.name||"Unknown inhabitant";
