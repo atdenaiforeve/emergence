@@ -26,3 +26,5 @@
 
 #map-stage #lighting{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:4;pointer-events:none;max-width:none;border-radius:8px;background:transparent}
 @media(max-width:600px){#map-stage #lighting{left:0;transform:none}}
+
+#resource-info{color:#e4d39b;font-weight:650}
