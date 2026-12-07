@@ -3,3 +3,14 @@
 @media(max-width:600px){#map-stage #actors{left:0;transform:none}}
 
 .ecology-note{color:#b8c5b9}
+
+.person-panel{margin:0 12px 12px;padding:14px 16px;border:1px solid #d3b66b55;border-radius:12px;background:#1b3028;color:#edf3e9}
+.person-panel[hidden]{display:none}
+.person-panel-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.person-panel-heading strong{font-size:15px;letter-spacing:.02em}
+.person-panel-heading button{width:30px;height:30px;border:1px solid #ffffff30;border-radius:8px;background:#294337;color:#edf3e9;font-size:20px;line-height:1;cursor:pointer}
+.person-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.person-stats>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.person-stats span{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#9fb69f}
+.person-stats strong{font-size:13px;font-weight:650;color:#f0f0df}
+@media(max-width:600px){.person-panel{margin:0 6px 6px}.person-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
