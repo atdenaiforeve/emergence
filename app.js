@@ -92,7 +92,8 @@ function startWorldClock(){
   if(now-lastClockSave>5000){lastClockSave=now;scheduleSave()}
  },250);
 }
-\nfunction closePersonPanel(){const panel=document.getElementById("person-panel");if(panel)panel.hidden=true}
+
+function closePersonPanel(){const panel=document.getElementById("person-panel");if(panel)panel.hidden=true}
 function showPersonPanel(person){
  const panel=document.getElementById("person-panel");if(!panel)return;
  document.getElementById("person-name").textContent=person.name||"Unknown inhabitant";
