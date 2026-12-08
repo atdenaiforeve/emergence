@@ -28,7 +28,14 @@
 <div class="simulation-controls"><button id="simulation-start" type="button">Start simulation</button><button id="simulation-step" type="button">Advance one turn</button><button id="simulation-pause" type="button">Pause</button><label for="simulation-speed">Turn speed</label><select id="simulation-speed"><option value="12000">Relaxed</option><option value="7000" selected>Normal</option><option value="3500">Fast</option></select></div>
 <div id="simulation-log" class="simulation-log" aria-live="polite"><p class="ecology-note">The inhabitants' decisions will appear here.</p></div>
 </section>
-<section class="details">
+<section class="townhall-panel" aria-label="Town Hall messaging">
+<div class="townhall-heading"><div><span class="eyebrow">COMMUNITY CENTRE</span><h2>Town Hall</h2><p>Send a message to an inhabitant and read their reply. Each conversation is kept with the island's saved world.</p></div><span class="townhall-status" id="townhall-status">Connecting to the island…</span></div>
+<div class="townhall-chat">
+<div class="townhall-toolbar"><label for="townhall-person">Speak with</label><select id="townhall-person" disabled><option>Loading inhabitants…</option></select></div>
+<div class="townhall-messages" id="townhall-messages" aria-live="polite"><p class="ecology-note">Choose an inhabitant to begin a conversation.</p></div>
+<form class="townhall-compose" id="townhall-form"><textarea id="townhall-input" maxlength="1500" rows="2" placeholder="Write a message…" disabled required></textarea><button id="townhall-send" type="submit" disabled>Send message</button></form>
+</div>
+</section>\n<section class="details">
 <div><span class="eyebrow">WORLD STATUS</span><strong id="world-state">Loading saved world</strong><p id="save-detail">Checking this device's local world save.</p></div>
 <div><span class="eyebrow">LOCAL SAVE</span><strong>Automatic</strong><p>Changes are stored in this browser on this device. GitHub holds the original island map, not your private progress.</p></div>
 </section>
@@ -38,7 +45,7 @@
 <script src="trees.js"></script>
 <script src="ecology.js"></script>
 <script src="construction.js"></script>
-<script src="simulation.js"></script>
+<script src="simulation.js"></script>\n<script src="townhall.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
