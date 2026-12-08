@@ -46,7 +46,8 @@ function nearbyFor(p){
  const hall=(world.simulation.buildings||[]).some(b=>b.type==="town_hall"&&b.status==="complete");
  const ownsHouse=[...(world.simulation.buildings||[]),...(world.simulation.blueprints||[])].some(b=>b.type==="house"&&b.ownerId===p.id);
  const buildType=!hall?"town_hall":!ownsHouse?"house":null;
- return {berries:within(world.wildlife?.bushes),trees:within((world.trees||[]).filter(t=>t.state==="standing")),deer:within((world.wildlife?.deer||[]).filter(d=>d.state==="alive")),people:people().filter(q=>q.id!==p.id&&distance(p,q)<=12).map(q=>({id:q.id,name:q.name,x:q.x,y:q.y})),stone:stoneTargets(p),water:nearestShore(p),buildingSite:buildType?findBuildSite(p,buildType):null,hasTownHall:hall};
+ const blueprints=(world.simulation.blueprints||[]).map(b=>({id:b.id,type:b.type,ownerId:b.ownerId,x:b.x,y:b.y,progress:b.progress,status:b.status}));
+ return {berries:within(world.wildlife?.bushes),trees:within((world.trees||[]).filter(t=>t.state==="standing")),deer:within((world.wildlife?.deer||[]).filter(d=>d.state==="alive")),people:people().filter(q=>q.id!==p.id&&distance(p,q)<=12).map(q=>({id:q.id,name:q.name,x:q.x,y:q.y})),stone:stoneTargets(p),water:nearestShore(p),resources:world.simulation.resources||{wood:0,stone:0},blueprints,buildingSite:buildType?findBuildSite(p,buildType):null,hasTownHall:hall};
 }
 async function askAI(p,nearby){
  const clock=world.simulation.worldClock||{elapsedMinutes:0};const hour=Math.floor((clock.elapsedMinutes%1440)/60);
@@ -59,7 +60,9 @@ function fallback(p,n){
  if((p.thirst??100)<55&&n.water)return {action:"drink",thought:"I need to find fresh water."};
  if((p.hunger??100)<45&&((p.inventory?.berries||0)+(p.inventory?.meat||0)>0))return {action:"eat",food:(p.inventory?.berries||0)>0?"berries":"meat",thought:"I should eat before I get weaker."};
  if((p.hunger??100)<72&&n.berries.length)return {action:"forage",targetId:n.berries[0].id,thought:"I should look for something to eat."};
- if(n.trees.length)return {action:"chop",targetId:n.trees[0].id,thought:"Wood could be useful for shelter."};
+ if((n.resources?.wood||0)<30&&n.trees.length)return {action:"chop",targetId:n.trees[0].id,thought:"Wood could be useful for shelter."};
+ if((n.resources?.stone||0)<20&&n.stone.length)return {action:"mine",targetId:n.stone[0].id,thought:"Stone may be useful for the settlement."};
+ if(n.buildingSite&&((n.resources?.wood||0)>=(n.buildingSite.type==="town_hall"?30:15))&&((n.resources?.stone||0)>=(n.buildingSite.type==="town_hall"?20:5)))return {action:"build",thought:"I think it is time to build a shared place."};
  if(n.people.length)return {action:"talk",otherId:n.people[0].id,thought:"I could speak with someone nearby."};
  return {action:"explore",targetX:Math.min(world.map.width-2,Math.max(1,p.x+(Math.random()>.5?3:-3))),targetY:Math.min(world.map.height-2,Math.max(1,p.y+(Math.random()>.5?3:-3))),thought:"I want to explore this island."};
 }
@@ -89,7 +92,10 @@ function doAction(p,d,n){
  }else if(action==="rest"){
   p.energy=Math.min(100,(p.energy??70)+28);p.animation="idle";p.state="resting";result="rested";
  }else if(action==="build"){
-  const type=n.buildingSite?.type;if(!n.buildingSite)result="no legal building plot is available";else{const r=window.EmergenceConstruction.placeBlueprint(world,{type,ownerId:p.id,x:n.buildingSite.x,y:n.buildingSite.y});result=r.ok?"claimed a "+type+" building plot":r.reason}
+  let bp=(world.simulation.blueprints||[]).find(v=>v.ownerId===p.id)||(world.simulation.blueprints||[])[0];
+  if(bp){const r=window.EmergenceConstruction.workOnBlueprint(world,bp.id,p.id,10);result=r.ok?(r.complete?"completed "+bp.type:"worked on "+bp.type+" ("+Math.round(r.progress)+"%)"):r.reason}
+  else if(!n.buildingSite)result="no legal building plot is available";
+  else{const r=window.EmergenceConstruction.placeBlueprint(world,{type:n.buildingSite.type,ownerId:p.id,x:n.buildingSite.x,y:n.buildingSite.y});if(r.ok){const work=window.EmergenceConstruction.workOnBlueprint(world,r.blueprint.id,p.id,10);result=work.ok?"claimed and started "+n.buildingSite.type:work.reason}else result=r.reason}
  }else{
   let target={x:Number.isFinite(d.targetX)?d.targetX:p.x+(Math.random()>.5?4:-4),y:Number.isFinite(d.targetY)?d.targetY:p.y+(Math.random()>.5?4:-4)};
   target.x=Math.max(1,Math.min(world.map.width-2,target.x));target.y=Math.max(1,Math.min(world.map.height-2,target.y));
