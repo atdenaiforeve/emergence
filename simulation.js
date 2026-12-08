@@ -118,7 +118,7 @@ async function oneTurn(){
   record(p,decision);const outcome=doAction(p,decision,nearby);const line=p.name+": "+(outcome.thought||"")+" ["+outcome.result+"]";
   addLog(line,source);window.dispatchEvent(new Event("emergence:simulation-changed"));
   updateStatus((timer?"Running":"Paused")+" · turn "+sim.autonomy.turn+" · "+source);
- }catch(e){console.error("EMERGENCE simulation turn failed:",e);addLog("Simulation turn failed: "+String(e.message||e),"local error");setStatus("Simulation paused after an error.")}
+ }catch(e){console.error("EMERGENCE simulation turn failed:",e);addLog("Simulation turn failed: "+String(e.message||e),"local error");if(timer){clearInterval(timer);timer=null}if(world?.simulation?.autonomy)world.simulation.autonomy.running=false;setStatus("Simulation paused after an error.")}
  finally{busy=false}
 }
 function addLog(line,source){log.unshift({line,source});log=log.slice(0,10);const box=$("simulation-log");if(!box)return;box.replaceChildren();for(const item of log){const row=document.createElement("div");row.className="simulation-log-entry";const main=document.createElement("span");main.textContent=item.line;const tag=document.createElement("small");tag.textContent=item.source;row.append(main,tag);box.append(row)}}
