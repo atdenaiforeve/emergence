@@ -46,7 +46,7 @@ function nearbyFor(p){
  const hall=(world.simulation.buildings||[]).some(b=>b.type==="town_hall"&&b.status==="complete");
  const ownsHouse=[...(world.simulation.buildings||[]),...(world.simulation.blueprints||[])].some(b=>b.type==="house"&&b.ownerId===p.id);
  const buildType=!hall?"town_hall":!ownsHouse?"house":null;
- const blueprints=(world.simulation.blueprints||[]).map(b=>({id:b.id,type:b.type,ownerId:b.ownerId,x:b.x,y:b.y,progress:b.progress,status:b.status}));
+ const blueprints=(world.simulation.blueprints||[]).map(b=>({id:b.id,type:b.type,ownerId:b.ownerId,x:b.x,y:b.y,progress:b.progress,status:b.status,materialsPaid:!!b.materialsPaid}));
  return {berries:within(world.wildlife?.bushes),trees:within((world.trees||[]).filter(t=>t.state==="standing")),deer:within((world.wildlife?.deer||[]).filter(d=>d.state==="alive")),people:people().filter(q=>q.id!==p.id&&distance(p,q)<=12).map(q=>({id:q.id,name:q.name,x:q.x,y:q.y})),stone:stoneTargets(p),water:nearestShore(p),resources:world.simulation.resources||{wood:0,stone:0},blueprints,buildingSite:buildType?findBuildSite(p,buildType):null,hasTownHall:hall};
 }
 async function askAI(p,nearby){
