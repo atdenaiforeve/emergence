@@ -23,6 +23,11 @@
 <div class="map-footer"><span id="map-size">Loading map…</span><span id="town-info">Town meadow reserved for 8 inhabitants</span><span id="tree-info">Loading forest…</span><span id="people-info">Loading inhabitants…</span><span id="food-info">Loading food and wildlife…</span><span id="resource-info">Loading resources…</span></div>
 <div id="person-panel" class="person-panel" hidden aria-live="polite"><div class="person-panel-heading"><strong id="person-name"></strong><button id="person-close" type="button" aria-label="Close inhabitant details">×</button></div><div class="person-stats"><div><span>Age</span><strong id="person-age">—</strong></div><div><span>Health</span><strong id="person-health">—</strong></div><div><span>Condition</span><strong id="person-condition">—</strong></div><div><span>Hunger</span><strong id="person-hunger">—</strong></div><div><span>Thirst</span><strong id="person-thirst">—</strong></div></div></div>
 </section>
+<section class="simulation-panel" aria-label="Simulation controls">
+<div class="simulation-heading"><div><span class="eyebrow">AUTONOMOUS WORLD</span><h2>Island simulation</h2><p>Eight inhabitants make their own decisions, move around the island and interact with its resources.</p></div><span class="simulation-live" id="simulation-status">Paused · ready to begin · Day 1</span></div>
+<div class="simulation-controls"><button id="simulation-start" type="button">Start simulation</button><button id="simulation-step" type="button">Advance one turn</button><button id="simulation-pause" type="button">Pause</button><label for="simulation-speed">Turn speed</label><select id="simulation-speed"><option value="12000">Relaxed</option><option value="7000" selected>Normal</option><option value="3500">Fast</option></select></div>
+<div id="simulation-log" class="simulation-log" aria-live="polite"><p class="ecology-note">The inhabitants' decisions will appear here.</p></div>
+</section>
 <section class="details">
 <div><span class="eyebrow">WORLD STATUS</span><strong id="world-state">Loading saved world</strong><p id="save-detail">Checking this device's local world save.</p></div>
 <div><span class="eyebrow">LOCAL SAVE</span><strong>Automatic</strong><p>Changes are stored in this browser on this device. GitHub holds the original island map, not your private progress.</p></div>
@@ -33,6 +38,7 @@
 <script src="trees.js"></script>
 <script src="ecology.js"></script>
 <script src="construction.js"></script>
+<script src="simulation.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
