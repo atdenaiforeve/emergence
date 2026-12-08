@@ -33,7 +33,7 @@ function nearestShore(p){
  }return nearest(options,p);
 }
 function stoneTargets(p){
- const out=[];for(let y=Math.max(0,p.y-10);y<=Math.min(world.map.height-1,p.y+10);y++)for(let x=Math.max(0,p.x-10);x<=Math.min(world.map.width-1,p.x+10);x++)if(["stone","mountain"].includes(terrain(x,y)))out.push({id:"stone_"+x+"_"+y,x,y});return out.sort((a,b)=>distance(p,a)-distance(p,b)).slice(0,6);
+ const out=[];for(let y=Math.max(0,p.y-10);y<=Math.min(world.map.height-1,p.y+10);y++)for(let x=Math.max(0,p.x-10);x<=Math.min(world.map.width-1,p.x+10);x++)if(terrain(x,y)==="stone")out.push({id:"stone_"+x+"_"+y,x,y});return out.sort((a,b)=>distance(p,a)-distance(p,b)).slice(0,6);
 }
 function findBuildSite(p,type){
  const area=world.map.town_site;if(!area)return null;
