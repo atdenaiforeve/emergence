@@ -64,3 +64,6 @@
 .townhall-compose button{align-self:stretch;padding:0 15px;border:1px solid #d2b66d;border-radius:9px;background:#d2b66d;color:#1b241c;font-size:12px;font-weight:700}
 .townhall-compose button:disabled{opacity:.55}
 @media(max-width:600px){.townhall-panel{padding:14px}.townhall-heading{display:block}.townhall-status{display:inline-block;margin-top:12px}.townhall-compose{flex-direction:column}.townhall-compose button{min-height:40px}.townhall-toolbar{align-items:flex-start;flex-direction:column}.townhall-toolbar select{width:100%}}
+
+.townhall-route{margin-left:auto;color:#d9c78d;font-size:11px}
+@media(max-width:600px){.townhall-route{margin-left:0}}
