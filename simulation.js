@@ -105,13 +105,21 @@ function doAction(p,d,n){
  return {action,result,thought:msg};
 }
 async function oneTurn(){
- if(!world||busy)return;const active=people().filter(p=>!p.paused);if(!active.length){setStatus("All inhabitants are paused.");return}
- busy=true;const sim=world.simulation;sim.autonomy=sim.autonomy||{running:false,turn:0};const p=active[turn%active.length];turn++;sim.autonomy.turn=(sim.autonomy.turn||0)+1;
- p.hunger=Math.max(0,(p.hunger??100)-.22);p.thirst=Math.max(0,(p.thirst??100)-.32);p.energy=Math.max(0,(p.energy??75)-.12);
- const nearby=nearbyFor(p);let decision,source="Cloudflare AI";
- try{decision=await askAI(p,nearby)}catch(e){console.warn("EMERGENCE AI fallback:",e);decision=fallback(p,nearby);source="local fallback"}
- record(p,decision);const outcome=doAction(p,decision,nearby);const line=p.name+": "+(outcome.thought||"")+" ["+outcome.result+"]";
- addLog(line,source);window.dispatchEvent(new Event("emergence:simulation-changed"));busy=false;updateStatus("Running · turn "+sim.autonomy.turn+" · "+source);
+ if(!world||busy)return;
+ const active=people().filter(p=>!p.paused);
+ if(!active.length){setStatus("All inhabitants are paused.");return}
+ busy=true;
+ try{
+  const sim=world.simulation;sim.autonomy=sim.autonomy||{running:false,turn:0};
+  const p=active[turn%active.length];turn++;sim.autonomy.turn=(sim.autonomy.turn||0)+1;
+  p.hunger=Math.max(0,(p.hunger??100)-.22);p.thirst=Math.max(0,(p.thirst??100)-.32);p.energy=Math.max(0,(p.energy??75)-.12);
+  const nearby=nearbyFor(p);let decision,source="Cloudflare AI";
+  try{decision=await askAI(p,nearby)}catch(e){console.warn("EMERGENCE AI fallback:",e);decision=fallback(p,nearby);source="local fallback"}
+  record(p,decision);const outcome=doAction(p,decision,nearby);const line=p.name+": "+(outcome.thought||"")+" ["+outcome.result+"]";
+  addLog(line,source);window.dispatchEvent(new Event("emergence:simulation-changed"));
+  updateStatus((timer?"Running":"Paused")+" · turn "+sim.autonomy.turn+" · "+source);
+ }catch(e){console.error("EMERGENCE simulation turn failed:",e);addLog("Simulation turn failed: "+String(e.message||e),"local error");setStatus("Simulation paused after an error.")}
+ finally{busy=false}
 }
 function addLog(line,source){log.unshift({line,source});log=log.slice(0,10);const box=$("simulation-log");if(!box)return;box.replaceChildren();for(const item of log){const row=document.createElement("div");row.className="simulation-log-entry";const main=document.createElement("span");main.textContent=item.line;const tag=document.createElement("small");tag.textContent=item.source;row.append(main,tag);box.append(row)}}
 function setStatus(value){const el=$("simulation-status");if(el)el.textContent=value}
