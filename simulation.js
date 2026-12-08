@@ -68,7 +68,7 @@ function fallback(p,n){
 }
 function record(p,decision){
  p.memories=Array.isArray(p.memories)?p.memories:[];p.memories.push({day:world.simulation.day||1,turn:world.simulation.autonomy.turn,text:String(decision.memory||decision.thought||"I considered what to do next.").slice(0,220)});p.memories=p.memories.slice(-30);
- if(decision.trait){p.traits=Array.isArray(p.traits)?p.traits:[];const trait=String(decision.trait).slice(0,60);if(!p.traits.includes(trait))p.traits.push(trait);p.traits=p.traits.slice(0,8)}
+ if(decision.trait){p.traits=Array.isArray(p.traits)?p.traits:[];const trait=String(decision.trait).slice(0,60);if(!p.traits.includes(trait))p.traits.push(trait);p.traits=p.traits.slice(0,8);p.personality="Emerging traits: "+p.traits.join(", ")}
  world.simulation.events=world.simulation.events||[];world.simulation.events.push({type:"inhabitant_decision",inhabitantId:p.id,action:decision.action,thought:decision.thought||"",day:world.simulation.day||1,turn:world.simulation.autonomy.turn});
 }
 function doAction(p,d,n){
@@ -119,6 +119,6 @@ function updateStatus(value){setStatus(value+" · Day "+(world?.simulation?.day|
 function start(){if(timer||!world)return;world.simulation.autonomy=world.simulation.autonomy||{turn:0};world.simulation.autonomy.running=true;oneTurn();timer=setInterval(oneTurn,delay);setStatus("Running · one inhabitant turn every "+(delay/1000)+"s");window.dispatchEvent(new Event("emergence:simulation-changed"))}
 function pause(){if(timer){clearInterval(timer);timer=null}if(world?.simulation?.autonomy)world.simulation.autonomy.running=false;setStatus("Paused · Day "+(world?.simulation?.day||1));window.dispatchEvent(new Event("emergence:simulation-changed"))}
 function setSpeed(value){delay=Math.max(2500,Math.min(20000,Number(value)||7000));if(timer){pause();start()}}
-function attach(target){world=target;world.simulation.autonomy=world.simulation.autonomy||{running:false,turn:0};turn=world.simulation.autonomy.turn||0;const startBtn=$("simulation-start"),pauseBtn=$("simulation-pause"),stepBtn=$("simulation-step"),speed=$("simulation-speed");if(startBtn)startBtn.addEventListener("click",start);if(pauseBtn)pauseBtn.addEventListener("click",pause);if(stepBtn)stepBtn.addEventListener("click",oneTurn);if(speed)speed.addEventListener("change",()=>setSpeed(speed.value));setStatus("Paused · ready to begin · Day "+(world.simulation.day||1))}
+function attach(target){world=target;world.simulation.autonomy=world.simulation.autonomy||{running:false,turn:0};turn=world.simulation.autonomy.turn||0;world.simulation.autonomy.running=false;const startBtn=$("simulation-start"),pauseBtn=$("simulation-pause"),stepBtn=$("simulation-step"),speed=$("simulation-speed");if(startBtn)startBtn.addEventListener("click",start);if(pauseBtn)pauseBtn.addEventListener("click",pause);if(stepBtn)stepBtn.addEventListener("click",oneTurn);if(speed)speed.addEventListener("change",()=>setSpeed(speed.value));setStatus("Paused · ready to begin · Day "+(world.simulation.day||1))}
 window.EmergenceSimulation={attach,start,pause,step:oneTurn};
 })();
